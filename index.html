@@ -13,7 +13,7 @@ async function open(pw) {
 $('form').onsubmit = async e => {
   e.preventDefault(); const i = $('input'), b = $('button'); if (!i.value.trim()) return; b.disabled = true; $('#m').textContent = 'Turning the key. This takes a few seconds.'; await new Promise(r => setTimeout(r, 60));
   let g; try { g = await open(i.value); } catch { b.disabled = false; $('#m').textContent = 'That key does not fit. Check the spelling and try again.'; i.select(); return; }
-  window.__ASSETS = {}; for (const [p, d] of Object.entries(g.img)) window.__ASSETS[p] = U(Uint8Array.from(atob(d), c => c.charCodeAt(0)), 'image/jpeg');
+  window.__ASSETS = {}; for (const [p, d] of Object.entries(g.img)) window.__ASSETS[p] = U(Uint8Array.from(atob(d), c => c.charCodeAt(0)), p.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
   const urls = {}, mod = p => urls[p] ||= U(g.js[p].replace(/(from\s+['"])(\.[^'"]+)(['"])/g, (_, a, r, z) => a + mod(new URL(r, 'http://x/' + p).pathname.slice(1)) + z), 'text/javascript');
   $('#ls').remove(); const s = document.createElement('style'); s.textContent = g.css; document.head.append(s); document.title = g.title; document.body.innerHTML = g.body; await import(mod('js/main.js'));
 };
