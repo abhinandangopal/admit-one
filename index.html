@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Locked</title>
+<link rel="icon" href="data:,"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Karla:wght@400;600;800&family=Limelight&family=Special+Elite&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style id="ls">html,body{height:100%;margin:0;background:#1d1020;color:#fbeed5;font:400 18px/1.5 Karla,system-ui,sans-serif}main{height:100%;display:grid;place-content:center;padding:20px}h1{font:400 46px/1.1 Limelight,Georgia,serif;margin:0 0 6px;color:#f2a93b}form{display:flex;gap:10px;margin:20px 0 10px}input,button{font:inherit;border:0;border-radius:12px;padding:13px 18px}input{background:#fffaf0;color:#1d1020;min-width:0;width:280px}button{background:#c2334d;color:#fff;font-weight:800;cursor:pointer}button:disabled{opacity:.7}:focus-visible{outline:3px solid #f2a93b;outline-offset:2px}#m{min-height:1.5em;font-weight:600}</style></head>
+<body><main><h1>This one is locked</h1><div>Type the password you were given.</div><form><input type="password" aria-label="Password" autocomplete="off" autocapitalize="off" autofocus><button>Unlock</button></form><div id="m" role="status"></div></main>
+<script type="module">
+const box = fetch('box.bin').then(r => r.arrayBuffer()), $ = s => document.querySelector(s), U = (s, t) => URL.createObjectURL(new Blob([s], { type: t }));
+async function open(pw) {
+  const b = new Uint8Array(await box), k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-512', salt: b.slice(0, 16), iterations: 4000000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28))));
+}
+$('form').onsubmit = async e => {
+  e.preventDefault(); const i = $('input'), b = $('button'); if (!i.value.trim()) return; b.disabled = true; $('#m').textContent = 'Turning the key. This takes a few seconds.'; await new Promise(r => setTimeout(r, 60));
+  let g; try { g = await open(i.value); } catch { b.disabled = false; $('#m').textContent = 'That key does not fit. Check the spelling and try again.'; i.select(); return; }
+  window.__ASSETS = {}; for (const [p, d] of Object.entries(g.img)) window.__ASSETS[p] = U(Uint8Array.from(atob(d), c => c.charCodeAt(0)), 'image/jpeg');
+  const urls = {}, mod = p => urls[p] ||= U(g.js[p].replace(/(from\s+['"])(\.[^'"]+)(['"])/g, (_, a, r, z) => a + mod(new URL(r, 'http://x/' + p).pathname.slice(1)) + z), 'text/javascript');
+  $('#ls').remove(); const s = document.createElement('style'); s.textContent = g.css; document.head.append(s); document.title = g.title; document.body.innerHTML = g.body; await import(mod('js/main.js'));
+};
+</script></body></html>
